@@ -4,7 +4,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
 # Builds the packages the tests install or read:  make-fixtures.sh DIRECTORY
-# Needs rpm-build, rpm-sign, gnupg2 and a C compiler.
+# Needs rpm-build, rpm-sign, gnupg2, python3 and a C compiler.
 
 set -eu
 out=$(mkdir -p "$1" && cd "$1" && pwd)
@@ -91,6 +91,9 @@ for user in known unknown; do
 done
 # in angle brackets: without them "unknown" matches too
 gpg --armor --export "<known@example.org>" > "$out/key.asc"
+
+# the signature of another package
+python3 -I "$(dirname "$0")/forge-signature.py" "$out/rit-base-2-1.noarch.rpm" "$out/known/rit-base-1-1.noarch.rpm" "$out/forged.rpm"
 
 # one byte of the payload changed, half a file, and something else with the name of a package
 cp "$out/rit-base-1-1.noarch.rpm" "$out/damaged.rpm"

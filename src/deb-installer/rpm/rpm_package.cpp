@@ -11,6 +11,7 @@
 
 #include <rpm/header.h>
 #include <rpm/rpmarchive.h>
+#include <rpm/rpmcli.h>
 #include <rpm/rpmdb.h>
 #include <rpm/rpmds.h>
 #include <rpm/rpmfi.h>
@@ -80,8 +81,27 @@ static QString versionOf(Header header)
 }
 
 /**
-   @brief Finds who signed the package. The signature itself was checked by
-          rpmReadPackageFile() already, this only looks for the name of the key.
+   @return true if the package has a signature by a key of the RPM database that
+           matches. rpmReadPackageFile() is not enough: it accepts a package
+           with an old signature of header and payload without looking at it.
+ */
+static bool verifySignature(rpmts ts, const QByteArray &path)
+{
+    FD_t fd = Fopen(path.constData(), "r.ufdio");
+    if (!fd)
+        return false;
+    const int level = rpmtsSetVfyLevel(ts, RPMSIG_SIGNATURE_TYPE | RPMSIG_DIGEST_TYPE);
+    // documented as unused, but without it the function fails
+    rpmQVKArguments_s arguments = {};
+    const bool verified = !Ferror(fd) && 0 == rpmVerifySignatures(&arguments, ts, fd, path.constData());
+    rpmtsSetVfyLevel(ts, level);
+    Fclose(fd);
+    return verified;
+}
+
+/**
+   @brief Finds who signed the package. This only looks for the name of the key,
+          it says nothing about the signature being right.
  */
 static void findSigner(rpmts ts, Header header, Signature &signature)
 {
@@ -230,6 +250,16 @@ Package readPackage(const QString &path)
     package.name = text(header, RPMTAG_NAME);
     package.version = versionOf(header);
     package.arch = text(header, RPMTAG_ARCH);
+    // rpmbuild allows nothing else, and these end in dialogs and in requests to
+    // the daemon, where "*" has a meaning
+    static const QRegularExpression kAllowed("^[A-Za-z0-9._+~^:-]+$");
+    for (const QString &value : {package.name, package.version, package.arch}) {
+        if (!kAllowed.match(value).hasMatch()) {
+            qCWarning(appLog) << "Not a valid name or version:" << path << value;
+            package.error = Package::Damaged;
+            return package;
+        }
+    }
     package.nevra = format(header, "%{NAME}-%|EPOCH?{%{EPOCH}:}|%{VERSION}-%{RELEASE}.%{ARCH}");
     package.fullNevra = format(header, "%{NAME}-%|EPOCH?{%{EPOCH}}:{0}|:%{VERSION}-%{RELEASE}.%{ARCH}");
     package.summary = text(header, RPMTAG_SUMMARY);
@@ -250,11 +280,13 @@ Package readPackage(const QString &path)
         package.error = Package::Damaged;
     } else if (package.signature.keyId.isEmpty()) {
         package.signature.status = Signature::Unsigned;
-    } else if (RPMRC_OK == result && !package.signature.signer.isEmpty()) {
+    } else if (RPMRC_OK == result && !package.signature.signer.isEmpty() &&
+               verifySignature(ts, QFile::encodeName(path))) {
         package.signature.status = Signature::Trusted;
         package.origin = originFromSigner(package.signature.signer);
     } else {
-        // RPMRC_NOKEY, or RPMRC_NOTTRUSTED for an expired or revoked key
+        // RPMRC_NOKEY, RPMRC_NOTTRUSTED for an expired or revoked key, or a
+        // signature that was copied from another package
         package.signature.status = Signature::UnknownKey;
         package.signature.signer.clear();
     }

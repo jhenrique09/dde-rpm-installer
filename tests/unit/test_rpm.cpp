@@ -93,6 +93,16 @@ private Q_SLOTS:
         QCOMPARE(kinds(Notices::of(unknown, {}, 4096)), {Notice::UnknownKey});
     }
 
+    void forgedSignature()
+    {
+        const Package forged = readPackage(file("forged.rpm"));
+        QCOMPARE(forged.name, "rit-base");
+        QCOMPARE(forged.signature.status, Signature::UnknownKey);
+        QVERIFY(forged.signature.signer.isEmpty());
+        QCOMPARE(forged.origin.kind, Origin::Unknown);
+        QCOMPARE(kinds(Notices::of(forged, {}, 4096)), {Notice::UnknownKey});
+    }
+
     void damaged()
     {
         QCOMPARE(readPackage(file("damaged.rpm")).error, Package::Damaged);
