@@ -1,3 +1,0 @@
-[D-BUS Service]
-Name=com.deepin.DebInstaller
-Exec=/usr/bin/deepin-deb-installer --dbus
