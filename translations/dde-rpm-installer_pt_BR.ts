@@ -329,14 +329,6 @@ Origem: %3</translation>
     </message>
 </context>
 <context>
-    <name>QApplication</name>
-    <message>
-        <source>Collapse</source>
-        <comment>button</comment>
-        <translation>Ocultar</translation>
-    </message>
-</context>
-<context>
     <name>RpmListModel</name>
     <message>
         <source>Checking the packages</source>
@@ -384,6 +376,15 @@ Origem: %3</translation>
     <message>
         <source>Origin: </source>
         <translation>Origem: </translation>
+    </message>
+    <message>
+        <source>Show details</source>
+        <translation>Exibir detalhes</translation>
+    </message>
+    <message>
+        <source>Collapse</source>
+        <comment>button</comment>
+        <translation>Ocultar</translation>
     </message>
     <message>
         <source>Install</source>
@@ -472,13 +473,6 @@ Origem: %3</translation>
     <message>
         <source>Same version installed</source>
         <translation>Mesma versão instalada</translation>
-    </message>
-</context>
-<context>
-    <name>SingleInstallPage_Install</name>
-    <message>
-        <source>Show details</source>
-        <translation>Exibir detalhes</translation>
     </message>
 </context>
 <context>

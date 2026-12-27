@@ -82,7 +82,7 @@ void SingleInstallPage::initUI()
     infoLayout->addWidget(m_description, 0, Qt::AlignHCenter);
 
     m_detailsButton = new InfoControlButton(
-        QApplication::translate("SingleInstallPage_Install", "Show details"), tr("Collapse", "button"), this);
+        tr("Show details"), tr("Collapse", "button"), this);
     m_detailsButton->setObjectName("InfoControlButton");
     m_detailsButton->setAccessibleName("InfoControlButton");
     m_detailsView = new InstallProcessInfoView(440, 186, this);
