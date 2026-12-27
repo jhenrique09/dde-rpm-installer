@@ -254,10 +254,10 @@ QIcon Utils::packageIcon()
     return QIcon::fromTheme("application-x-rpm", QIcon::fromTheme("package-x-generic", QIcon::fromTheme("dde-rpm-installer")));
 }
 
-DebApplicationHelper *DebApplicationHelper::instance()
+ApplicationHelper *ApplicationHelper::instance()
 {
-    // qCDebug(appLog) << "Get deb application helper instance";
-    static DebApplicationHelper *phelper = new DebApplicationHelper;
+    // qCDebug(appLog) << "Get application helper instance";
+    static ApplicationHelper *phelper = new ApplicationHelper;
 
     return phelper;
 }
@@ -334,9 +334,9 @@ static QColor dark_dpalette[DPalette::NColorTypes]{
     QColor(0, 0, 0, CAST_INT(0.08 * 255))         // FrameBorder
 };
 
-DPalette DebApplicationHelper::standardPalette(DGuiApplicationHelper::ColorType type) const
+DPalette ApplicationHelper::standardPalette(DGuiApplicationHelper::ColorType type) const
 {
-    qCDebug(appLog) << "Get deb application helper instance";
+    qCDebug(appLog) << "Get application helper instance";
     DPalette pa;
     const QColor *qcolor_list, *dcolor_list;
 
@@ -369,7 +369,7 @@ DPalette DebApplicationHelper::standardPalette(DGuiApplicationHelper::ColorType 
     return *const_cast<const DPalette *>(&pa);
 }
 
-DPalette DebApplicationHelper::palette(const QWidget *widget, const QPalette &base) const
+DPalette ApplicationHelper::palette(const QWidget *widget, const QPalette &base) const
 {
     // qCDebug(appLog) << "Get palette, widget:" << widget << ", base:" << base;
     Q_UNUSED(base)
@@ -383,13 +383,13 @@ DPalette DebApplicationHelper::palette(const QWidget *widget, const QPalette &ba
         palette = standardPalette(toColorType(wp));
 
         // 关注控件palette改变的事件
-        const_cast<QWidget *>(widget)->installEventFilter(const_cast<DebApplicationHelper *>(this));
+        const_cast<QWidget *>(widget)->installEventFilter(const_cast<ApplicationHelper *>(this));
     } while (false);
 
     return palette;
 }
 
-void DebApplicationHelper::setPalette(QWidget *widget, const DPalette &palette)
+void ApplicationHelper::setPalette(QWidget *widget, const DPalette &palette)
 {
     // qCDebug(appLog) << "Set palette, widget:" << widget << ", palette:" << palette;
     // 记录此控件被设置过palette
@@ -399,7 +399,7 @@ void DebApplicationHelper::setPalette(QWidget *widget, const DPalette &palette)
     widget->setPalette(palette);
 }
 
-void DebApplicationHelper::resetPalette(QWidget *widget)
+void ApplicationHelper::resetPalette(QWidget *widget)
 {
     // qCDebug(appLog) << "Reset palette, widget:" << widget;
     if (nullptr == widget)

@@ -10,7 +10,7 @@
 
 DWIDGET_USE_NAMESPACE
 
-class DebInstaller;
+class RpmInstaller;
 
 // The application. Only one runs in each session: the next ones hand their
 // files over to it on D-Bus and quit.
@@ -29,7 +29,7 @@ public Q_SLOTS:
     Q_SCRIPTABLE void OpenPackages(const QStringList &paths);
 
 private:
-    QScopedPointer<DebInstaller> m_window;
+    QScopedPointer<RpmInstaller> m_window;
 };
 
 #endif  // SINGLEINSTALLERAPPLICATION_H

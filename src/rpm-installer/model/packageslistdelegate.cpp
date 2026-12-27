@@ -37,8 +37,8 @@ PackagesListDelegate::PackagesListDelegate(RpmListModel *m_model, QAbstractItemV
 void PackagesListDelegate::refreshDebItemStatus(
     const int operate_stat, QRect install_status_rect, QPainter *painter, bool isSelect, bool isEnable) const
 {
-    // qCDebug(appLog) << "Refreshing deb item status. Op status:" << operate_stat << "isSelect:" << isSelect << "isEnable:" << isEnable;
-    DPalette parentViewPattle = DebApplicationHelper::instance()->palette(m_parentView);
+    // qCDebug(appLog) << "Refreshing package item status. Op status:" << operate_stat << "isSelect:" << isSelect << "isEnable:" << isEnable;
+    DPalette parentViewPattle = ApplicationHelper::instance()->palette(m_parentView);
 
     DGuiApplicationHelper *dAppHelper = DGuiApplicationHelper::instance();
     DPalette appPalette = dAppHelper->applicationPalette();
@@ -205,7 +205,7 @@ void PackagesListDelegate::paint(QPainter *painter, const QStyleOptionViewItem &
     const int operate_stat = index.data(RpmListModel::OperateStatusRole).toInt();  // 获取包的状态
     qCDebug(appLog) << "Package operation status:" << operate_stat;
     if (operate_stat != Pkg::PackageOperationStatus::Prepare) {
-        // qCDebug(appLog) << "Operation status is not 'Prepare', refreshing deb item status display.";
+        // qCDebug(appLog) << "Operation status is not 'Prepare', refreshing package item status display.";
         QRect install_status_rect = option.rect;
         install_status_rect.setRight(option.rect.right() - 20);
         install_status_rect.setTop(version_y - 4);

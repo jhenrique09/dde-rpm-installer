@@ -55,7 +55,7 @@ void MultipleInstallPage::initUI()
     m_outputView->setFixedSize(440, 191);
     m_outputView->setVisible(false);
 
-    m_tips = new DebInfoLabel(this);
+    m_tips = new InfoLabel(this);
     m_tips->setObjectName("MultipagePackageStatusTips");
     m_tips->setAccessibleName("MultipagePackageStatusTips");
     m_tips->setWordWrap(true);

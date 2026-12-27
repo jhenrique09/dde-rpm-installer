@@ -46,7 +46,7 @@ void SingleInstallPage::initUI()
     auto addField = [&](const QString &title, const char *objectName) {
         auto *label = new DLabel(title, m_infoFrame);
         Utils::bindFontBySizeAndWeight(label, mediumFont, 14, QFont::DemiBold);
-        auto *value = new DebInfoLabel(m_infoFrame);
+        auto *value = new InfoLabel(m_infoFrame);
         value->setObjectName(objectName);
         value->setAccessibleName(objectName);
         value->setCustomQPalette(QPalette::WindowText);
@@ -92,7 +92,7 @@ void SingleInstallPage::initUI()
     m_detailsView->setFixedHeight(190);
     m_detailsView->setVisible(false);
 
-    m_tips = new DebInfoLabel(this);
+    m_tips = new InfoLabel(this);
     m_tips->setObjectName("SinglePagePackageStatusTips");
     m_tips->setAccessibleName("SinglePagePackageStatusTips");
     m_tips->setWordWrap(true);

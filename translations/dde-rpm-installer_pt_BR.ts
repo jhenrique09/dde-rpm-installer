@@ -21,108 +21,6 @@
     </message>
 </context>
 <context>
-    <name>DebInstaller</name>
-    <message>
-        <source>Package Installer</source>
-        <translation>Instalador de Pacotes</translation>
-    </message>
-    <message>
-        <source>The file of %1 was changed or removed, please select it again</source>
-        <translation>O arquivo de %1 foi alterado ou removido, selecione-o de novo</translation>
-    </message>
-    <message>
-        <source>%1 is damaged or is not an RPM package</source>
-        <translation>%1 está danificado ou não é um pacote RPM</translation>
-    </message>
-    <message>
-        <source>%1 cannot be opened. Check if it exists and if you have permission to read it</source>
-        <translation>Não foi possível abrir %1. Verifique se ele existe e se você tem permissão para lê-lo</translation>
-    </message>
-    <message>
-        <source>The list already has another version of %1</source>
-        <translation>A lista já tem outra versão de %1</translation>
-    </message>
-    <message>
-        <source>Install %1 anyway?</source>
-        <translation>Instalar %1 mesmo assim?</translation>
-    </message>
-    <message>
-        <source>Install these packages anyway?</source>
-        <translation>Instalar estes pacotes mesmo assim?</translation>
-    </message>
-    <message>
-        <source>Install Anyway</source>
-        <comment>button</comment>
-        <translation>Instalar mesmo assim</translation>
-    </message>
-    <message>
-        <source>Will be removed:</source>
-        <translation>Serão removidos:</translation>
-    </message>
-    <message>
-        <source>Will be downgraded:</source>
-        <translation>Voltarão a uma versão anterior:</translation>
-    </message>
-    <message>
-        <source>Will be updated:</source>
-        <translation>Serão atualizados:</translation>
-    </message>
-    <message>
-        <source>Will be installed:</source>
-        <translation>Serão instalados:</translation>
-    </message>
-    <message>
-        <source>Download size: %1</source>
-        <translation>Tamanho do download: %1</translation>
-    </message>
-    <message>
-        <source>This removes other packages</source>
-        <translation>Isto remove outros pacotes</translation>
-    </message>
-    <message>
-        <source>Other packages are needed</source>
-        <translation>São necessários outros pacotes</translation>
-    </message>
-    <message>
-        <source>Continue</source>
-        <comment>button</comment>
-        <translation>Continuar</translation>
-    </message>
-    <message>
-        <source>A repository is signed with a key that this system does not have yet. Accept it only if you trust its owner.
-
-Owner: %1
-Fingerprint: %2
-From: %3</source>
-        <translation>Um repositório é assinado com uma chave que este sistema ainda não tem. Aceite-a somente se confiar no dono dela.
-
-Dono: %1
-Impressão digital: %2
-Origem: %3</translation>
-    </message>
-    <message>
-        <source>Import this key?</source>
-        <translation>Importar esta chave?</translation>
-    </message>
-    <message>
-        <source>Import</source>
-        <comment>button</comment>
-        <translation>Importar</translation>
-    </message>
-    <message>
-        <source>Installing other packages... Please open it later.</source>
-        <translation>Instalando outros pacotes... Abra-o mais tarde.</translation>
-    </message>
-    <message>
-        <source>Already Added</source>
-        <translation>Já adicionado</translation>
-    </message>
-    <message>
-        <source>Bulk Install</source>
-        <translation>Instalação em massa</translation>
-    </message>
-</context>
-<context>
     <name>Dnf5Backend</name>
     <message>
         <source>The package service stopped unexpectedly</source>
@@ -326,6 +224,108 @@ Origem: %3</translation>
     <message>
         <source>Delete</source>
         <translation>Excluir</translation>
+    </message>
+</context>
+<context>
+    <name>RpmInstaller</name>
+    <message>
+        <source>Package Installer</source>
+        <translation>Instalador de Pacotes</translation>
+    </message>
+    <message>
+        <source>The file of %1 was changed or removed, please select it again</source>
+        <translation>O arquivo de %1 foi alterado ou removido, selecione-o de novo</translation>
+    </message>
+    <message>
+        <source>%1 is damaged or is not an RPM package</source>
+        <translation>%1 está danificado ou não é um pacote RPM</translation>
+    </message>
+    <message>
+        <source>%1 cannot be opened. Check if it exists and if you have permission to read it</source>
+        <translation>Não foi possível abrir %1. Verifique se ele existe e se você tem permissão para lê-lo</translation>
+    </message>
+    <message>
+        <source>The list already has another version of %1</source>
+        <translation>A lista já tem outra versão de %1</translation>
+    </message>
+    <message>
+        <source>Install %1 anyway?</source>
+        <translation>Instalar %1 mesmo assim?</translation>
+    </message>
+    <message>
+        <source>Install these packages anyway?</source>
+        <translation>Instalar estes pacotes mesmo assim?</translation>
+    </message>
+    <message>
+        <source>Install Anyway</source>
+        <comment>button</comment>
+        <translation>Instalar mesmo assim</translation>
+    </message>
+    <message>
+        <source>Will be removed:</source>
+        <translation>Serão removidos:</translation>
+    </message>
+    <message>
+        <source>Will be downgraded:</source>
+        <translation>Voltarão a uma versão anterior:</translation>
+    </message>
+    <message>
+        <source>Will be updated:</source>
+        <translation>Serão atualizados:</translation>
+    </message>
+    <message>
+        <source>Will be installed:</source>
+        <translation>Serão instalados:</translation>
+    </message>
+    <message>
+        <source>Download size: %1</source>
+        <translation>Tamanho do download: %1</translation>
+    </message>
+    <message>
+        <source>This removes other packages</source>
+        <translation>Isto remove outros pacotes</translation>
+    </message>
+    <message>
+        <source>Other packages are needed</source>
+        <translation>São necessários outros pacotes</translation>
+    </message>
+    <message>
+        <source>Continue</source>
+        <comment>button</comment>
+        <translation>Continuar</translation>
+    </message>
+    <message>
+        <source>A repository is signed with a key that this system does not have yet. Accept it only if you trust its owner.
+
+Owner: %1
+Fingerprint: %2
+From: %3</source>
+        <translation>Um repositório é assinado com uma chave que este sistema ainda não tem. Aceite-a somente se confiar no dono dela.
+
+Dono: %1
+Impressão digital: %2
+Origem: %3</translation>
+    </message>
+    <message>
+        <source>Import this key?</source>
+        <translation>Importar esta chave?</translation>
+    </message>
+    <message>
+        <source>Import</source>
+        <comment>button</comment>
+        <translation>Importar</translation>
+    </message>
+    <message>
+        <source>Installing other packages... Please open it later.</source>
+        <translation>Instalando outros pacotes... Abra-o mais tarde.</translation>
+    </message>
+    <message>
+        <source>Already Added</source>
+        <translation>Já adicionado</translation>
+    </message>
+    <message>
+        <source>Bulk Install</source>
+        <translation>Instalação em massa</translation>
     </message>
 </context>
 <context>

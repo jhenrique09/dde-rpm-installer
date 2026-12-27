@@ -6,7 +6,7 @@
 #ifndef MULTIPLEINSTALLPAGE_H
 #define MULTIPLEINSTALLPAGE_H
 
-#include "view/widgets/debinfolabel.h"
+#include "view/widgets/infolabel.h"
 #include "view/widgets/infocontrolbutton.h"
 #include "view/widgets/installprocessinfoview.h"
 
@@ -46,7 +46,7 @@ private:
     PackagesListView *m_list = nullptr;
     InfoControlButton *m_outputButton = nullptr;
     InstallProcessInfoView *m_outputView = nullptr;
-    DebInfoLabel *m_tips = nullptr;
+    InfoLabel *m_tips = nullptr;
     WorkerProgress *m_progress = nullptr;
     DPushButton *m_cancelButton = nullptr;
     DPushButton *m_installButton = nullptr;

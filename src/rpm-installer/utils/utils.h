@@ -24,12 +24,12 @@ class QTextDocumnet;
 
 DGUI_USE_NAMESPACE
 
-class DebApplicationHelper : public DGuiApplicationHelper
+class ApplicationHelper : public DGuiApplicationHelper
 {
     Q_OBJECT
 
 public:
-    static DebApplicationHelper *instance();
+    static ApplicationHelper *instance();
 
     DPalette standardPalette(DGuiApplicationHelper::ColorType type) const;
     DPalette palette(const QWidget *widget, const QPalette &base = QPalette()) const;

@@ -43,12 +43,12 @@ The installation itself is tested by hand, in a container that can be thrown awa
 
 | Directory | What is there |
 |---|---|
-| `src/deb-installer/rpm` | Reading packages, their origin, and the warnings about them |
-| `src/deb-installer/backend` | `Dnf5Backend`, the only class that talks to `dnf5daemon-server` |
-| `src/deb-installer/model` | `RpmListModel`: the list of files and the steps of an operation |
-| `src/deb-installer/view` | The interface |
+| `src/rpm-installer/rpm` | Reading packages, their origin, and the warnings about them |
+| `src/rpm-installer/backend` | `Dnf5Backend`, the only class that talks to `dnf5daemon-server` |
+| `src/rpm-installer/model` | `RpmListModel`: the list of files and the steps of an operation |
+| `src/rpm-installer/view` | The interface |
 
-The directory `src/deb-installer` and the files of the interface keep the names they have in Deepin, so that changes made there can still be compared and brought here. The branch `master` follows Deepin; the work is in `rpm`.
+The branch `master` follows Deepin; the work is in `rpm`. Files and classes that had "deb" in the name were renamed in 0.1.1: `git log --follow` and `git cherry-pick` find them under both names.
 
 ### Known limits
 

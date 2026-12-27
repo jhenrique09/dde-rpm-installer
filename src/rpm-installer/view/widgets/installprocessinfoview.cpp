@@ -53,9 +53,9 @@ void InstallProcessInfoView::initUI(int w, int h)
     Utils::bindFontBySizeAndWeight(m_editor, textFont, 11, QFont::Light);
 
     // 设置字体颜色
-    DebApplicationHelper *pdebhelp = DebApplicationHelper::instance();
-    if (nullptr == pdebhelp) {
-        qCWarning(appLog) << "DebApplicationHelper instance is null";
+    ApplicationHelper *helper = ApplicationHelper::instance();
+    if (nullptr == helper) {
+        qCWarning(appLog) << "ApplicationHelper instance is null";
         return;
     }
 

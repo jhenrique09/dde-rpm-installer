@@ -6,7 +6,7 @@
 #include "singleInstallerApplication.h"
 
 #include "utils/ddlog.h"
-#include "view/pages/debinstaller.h"
+#include "view/pages/rpminstaller.h"
 
 #include <DWidgetUtil>
 
@@ -55,7 +55,7 @@ bool SingleInstallerApplication::start()
         }
     }
 
-    m_window.reset(new DebInstaller);
+    m_window.reset(new RpmInstaller);
     Dtk::Widget::moveToCenter(m_window.get());
     m_window->show();
     if (!files.isEmpty())

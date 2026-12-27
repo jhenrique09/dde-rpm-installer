@@ -33,7 +33,7 @@ void ColoredProgressBar::themeChanged()
         threshmap.clear();
     } else if (themeType == DGuiApplicationHelper::DarkType) {
         qCDebug(appLog) << "Setting dark theme colors";
-        DPalette pa = DebApplicationHelper::instance()->palette(this);
+        DPalette pa = ApplicationHelper::instance()->palette(this);
 
         QColor colorStart = pa.color(QPalette::Highlight);
         QColor colorEnd = pa.color(QPalette::HighlightedText);

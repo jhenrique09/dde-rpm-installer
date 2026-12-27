@@ -3,7 +3,7 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#include "debinstaller.h"
+#include "rpminstaller.h"
 
 #include "model/rpm_list_model.h"
 #include "utils/utils.h"
@@ -27,7 +27,7 @@
 #include <QStackedLayout>
 #include <QUrl>
 
-DebInstaller::DebInstaller(QWidget *parent)
+RpmInstaller::RpmInstaller(QWidget *parent)
     : DMainWindow(parent)
     , m_model(new RpmListModel(this))
     , m_layout(new QStackedLayout)
@@ -38,10 +38,10 @@ DebInstaller::DebInstaller(QWidget *parent)
     initConnections();
 }
 
-void DebInstaller::initUI()
+void RpmInstaller::initUI()
 {
-    setObjectName("DebInstaller");
-    setAccessibleName("DebInstaller");
+    setObjectName("RpmInstaller");
+    setAccessibleName("RpmInstaller");
     setTitlebarShadowEnabled(false);
     setWindowFlag(Qt::WindowMaximizeButtonHint, false);
 
@@ -66,9 +66,9 @@ void DebInstaller::initUI()
     setWindowIcon(QIcon::fromTheme("dde-rpm-installer"));
 }
 
-void DebInstaller::initConnections()
+void RpmInstaller::initConnections()
 {
-    connect(m_fileChooseWidget, &FileChooseWidget::packagesSelected, this, &DebInstaller::openPackages);
+    connect(m_fileChooseWidget, &FileChooseWidget::packagesSelected, this, &RpmInstaller::openPackages);
 
     connect(m_model, &RpmListModel::appendProgress, this, [this](int current, int total) {
         m_loadingPage->setPkgProcessRate(current, total);
@@ -80,14 +80,14 @@ void DebInstaller::initConnections()
         if (m_layout->currentWidget() == m_loadingPage)
             m_layout->setCurrentWidget(m_packagesPage ? m_packagesPage.data() : m_fileChooseWidget);
     });
-    connect(m_model, &RpmListModel::appendFailed, this, &DebInstaller::onAppendFailed);
-    connect(m_model, &RpmListModel::packageCountChanged, this, &DebInstaller::showPackages);
+    connect(m_model, &RpmListModel::appendFailed, this, &RpmInstaller::onAppendFailed);
+    connect(m_model, &RpmListModel::packageCountChanged, this, &RpmInstaller::showPackages);
     connect(m_model, &RpmListModel::packageChanged, this, [this](const QString &name) {
         showMessage(tr("The file of %1 was changed or removed, please select it again").arg(name), "di_warning");
     });
 
     // The window can only be closed while that means giving up cleanly.
-    connect(m_model, &RpmListModel::cancelableChanged, this, &DebInstaller::setCloseEnabled);
+    connect(m_model, &RpmListModel::cancelableChanged, this, &RpmInstaller::setCloseEnabled);
     connect(m_model, &RpmListModel::workerFinished, this, [this] { setCloseEnabled(true); });
     connect(m_model, &RpmListModel::workerCancelled, this, [this] {
         setCloseEnabled(true);
@@ -97,13 +97,13 @@ void DebInstaller::initConnections()
             showPage(m_packagesPage);
     });
 
-    connect(m_model, &RpmListModel::noticesNeedConfirmation, this, &DebInstaller::onNoticesNeedConfirmation);
-    connect(m_model, &RpmListModel::planNeedsConfirmation, this, &DebInstaller::onPlanNeedsConfirmation);
-    connect(m_model, &RpmListModel::removalNeedsConfirmation, this, &DebInstaller::onRemovalNeedsConfirmation);
-    connect(m_model, &RpmListModel::keyConfirmationRequested, this, &DebInstaller::onKeyConfirmationRequested);
+    connect(m_model, &RpmListModel::noticesNeedConfirmation, this, &RpmInstaller::onNoticesNeedConfirmation);
+    connect(m_model, &RpmListModel::planNeedsConfirmation, this, &RpmInstaller::onPlanNeedsConfirmation);
+    connect(m_model, &RpmListModel::removalNeedsConfirmation, this, &RpmInstaller::onRemovalNeedsConfirmation);
+    connect(m_model, &RpmListModel::keyConfirmationRequested, this, &RpmInstaller::onKeyConfirmationRequested);
 }
 
-void DebInstaller::openPackages(const QStringList &paths)
+void RpmInstaller::openPackages(const QStringList &paths)
 {
     showNormal();
     raise();
@@ -122,7 +122,7 @@ void DebInstaller::openPackages(const QStringList &paths)
 
 // Pages
 
-void DebInstaller::showPage(QWidget *page)
+void RpmInstaller::showPage(QWidget *page)
 {
     if (m_layout->indexOf(page) < 0)
         m_layout->addWidget(page);
@@ -134,7 +134,7 @@ void DebInstaller::showPage(QWidget *page)
     }
 }
 
-void DebInstaller::showPackages(int count)
+void RpmInstaller::showPackages(int count)
 {
     const bool several = count > 1;
     const bool reuse = several && qobject_cast<MultipleInstallPage *>(m_packagesPage);
@@ -145,11 +145,11 @@ void DebInstaller::showPackages(int count)
     m_packagesPage = nullptr;
     if (several) {
         auto *page = new MultipleInstallPage(m_model, this);
-        connect(page, &MultipleInstallPage::signalBackToFileChooseWidget, this, &DebInstaller::backToStart);
+        connect(page, &MultipleInstallPage::signalBackToFileChooseWidget, this, &RpmInstaller::backToStart);
         m_packagesPage = page;
     } else if (1 == count) {
         auto *page = new SingleInstallPage(m_model, this);
-        connect(page, &SingleInstallPage::signalBacktoFileChooseWidget, this, &DebInstaller::backToStart);
+        connect(page, &SingleInstallPage::signalBacktoFileChooseWidget, this, &RpmInstaller::backToStart);
         m_packagesPage = page;
     }
     titlebar()->setTitle(several ? tr("Bulk Install") : QString());
@@ -162,20 +162,20 @@ void DebInstaller::showPackages(int count)
     }
 }
 
-void DebInstaller::backToStart()
+void RpmInstaller::backToStart()
 {
     showPackages(0);
     m_model->reset();
     setCloseEnabled(true);
 }
 
-void DebInstaller::setCloseEnabled(bool enabled)
+void RpmInstaller::setCloseEnabled(bool enabled)
 {
     titlebar()->setDisableFlags(enabled ? Qt::WindowFlags(Qt::CustomizeWindowHint) : Qt::WindowCloseButtonHint);
     titlebar()->setQuitMenuDisabled(!enabled);
 }
 
-void DebInstaller::closeEvent(QCloseEvent *event)
+void RpmInstaller::closeEvent(QCloseEvent *event)
 {
     if (titlebar()->quitMenuIsDisabled()) {
         event->ignore();
@@ -204,7 +204,7 @@ static QStringList rpmFiles(const QMimeData *mime)
     return files;
 }
 
-void DebInstaller::dragEnterEvent(QDragEnterEvent *event)
+void RpmInstaller::dragEnterEvent(QDragEnterEvent *event)
 {
     const auto status = m_model->workerStatus();
     const bool ready = RpmListModel::WorkerPrepare == status || RpmListModel::WorkerFinished == status;
@@ -212,7 +212,7 @@ void DebInstaller::dragEnterEvent(QDragEnterEvent *event)
         event->acceptProposedAction();
 }
 
-void DebInstaller::dropEvent(QDropEvent *event)
+void RpmInstaller::dropEvent(QDropEvent *event)
 {
     event->acceptProposedAction();
     openPackages(rpmFiles(event->mimeData()));
@@ -220,7 +220,7 @@ void DebInstaller::dropEvent(QDropEvent *event)
 
 // Messages and questions
 
-void DebInstaller::showMessage(const QString &message, const QString &icon)
+void RpmInstaller::showMessage(const QString &message, const QString &icon)
 {
     auto *floating = new DFloatingMessage;
     floating->setMessage(message);
@@ -228,7 +228,7 @@ void DebInstaller::showMessage(const QString &message, const QString &icon)
     DMessageManager::instance()->sendMessage(this, floating);
 }
 
-void DebInstaller::onAppendFailed(Pkg::AppendFailReason reason, const QString &name)
+void RpmInstaller::onAppendFailed(Pkg::AppendFailReason reason, const QString &name)
 {
     switch (reason) {
         case Pkg::PackageInvalid:
@@ -246,7 +246,7 @@ void DebInstaller::onAppendFailed(Pkg::AppendFailReason reason, const QString &n
     }
 }
 
-ConfirmDialog *DebInstaller::ask(const QString &title, const QString &text, const QString &acceptText, bool warning)
+ConfirmDialog *RpmInstaller::ask(const QString &title, const QString &text, const QString &acceptText, bool warning)
 {
     if (m_dialog)
         m_dialog->close();
@@ -255,7 +255,7 @@ ConfirmDialog *DebInstaller::ask(const QString &title, const QString &text, cons
     return m_dialog;
 }
 
-void DebInstaller::onNoticesNeedConfirmation()
+void RpmInstaller::onNoticesNeedConfirmation()
 {
     QStringList packages;
     QStringList paragraphs;
@@ -284,7 +284,7 @@ static QString nameAndVersion(const Dnf5Backend::Item &item)
     return item.name + ' ' + item.version;
 }
 
-void DebInstaller::onPlanNeedsConfirmation(const Dnf5Backend::Plan &plan)
+void RpmInstaller::onPlanNeedsConfirmation(const Dnf5Backend::Plan &plan)
 {
     using Item = Dnf5Backend::Item;
     QStringList lists[4];
@@ -328,7 +328,7 @@ void DebInstaller::onPlanNeedsConfirmation(const Dnf5Backend::Plan &plan)
             [this](bool accepted) { accepted ? m_model->proceed() : m_model->cancel(); });
 }
 
-void DebInstaller::onRemovalNeedsConfirmation(const Dnf5Backend::Plan &plan)
+void RpmInstaller::onRemovalNeedsConfirmation(const Dnf5Backend::Plan &plan)
 {
     const QString name = m_model->package(0).name;
     QStringList others;
@@ -356,7 +356,7 @@ void DebInstaller::onRemovalNeedsConfirmation(const Dnf5Backend::Plan &plan)
     showPage(page);
 }
 
-void DebInstaller::onKeyConfirmationRequested(const QString &keyId,
+void RpmInstaller::onKeyConfirmationRequested(const QString &keyId,
                                               const QStringList &userIds,
                                               const QString &fingerprint,
                                               const QString &url)

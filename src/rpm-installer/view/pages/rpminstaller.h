@@ -3,8 +3,8 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#ifndef DEBINSTALLER_H
-#define DEBINSTALLER_H
+#ifndef RPMINSTALLER_H
+#define RPMINSTALLER_H
 
 #include <DMainWindow>
 
@@ -23,11 +23,11 @@ class QStackedLayout;
 
 // The main window. It switches between the pages, takes files that are dropped
 // on it and asks the questions of the model.
-class DebInstaller : public DMainWindow
+class RpmInstaller : public DMainWindow
 {
     Q_OBJECT
 public:
-    explicit DebInstaller(QWidget *parent = nullptr);
+    explicit RpmInstaller(QWidget *parent = nullptr);
 
     void openPackages(const QStringList &paths);
 
@@ -63,4 +63,4 @@ private:
     QPointer<ConfirmDialog> m_dialog;
 };
 
-#endif  // DEBINSTALLER_H
+#endif  // RPMINSTALLER_H

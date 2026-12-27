@@ -2,8 +2,8 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-#ifndef DEBINFOLABEL_H
-#define DEBINFOLABEL_H
+#ifndef INFOLABEL_H
+#define INFOLABEL_H
 
 #include <DLabel>
 #include <QScopedPointer>
@@ -13,16 +13,16 @@ DWIDGET_USE_NAMESPACE
 class QTextDocument;
 
 /**
- * @brief The DebInfoLabel class
+ * @brief The InfoLabel class
  *  singleInstallPage 中 package name、 package version 与 tipsLabel 的控件
  *  基于DLabel 对不同情况下的Dlabel进行界面上的风格样式修改，保证界面上风格的统一
  *
  */
-class DebInfoLabel : public DLabel
+class InfoLabel : public DLabel
 {
     Q_OBJECT
 public:
-    explicit DebInfoLabel(QWidget *parent = nullptr, Qt::WindowFlags f = Qt::WindowFlags());
+    explicit InfoLabel(QWidget *parent = nullptr, Qt::WindowFlags f = Qt::WindowFlags());
 
     /**
      * @brief setCustomQPalette 设置自适应的QPalette
@@ -62,4 +62,4 @@ private:
     QString m_toolTip;
 };
 
-#endif  // DEBINFOLABEL_H
+#endif  // INFOLABEL_H

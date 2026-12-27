@@ -33,7 +33,7 @@ void DRoundBgFrame::paintEvent(QPaintEvent *event)
 
     QPainter painter(this);
     painter.setRenderHint(QPainter::Antialiasing, true);  // 设置边缘抗锯齿
-    DPalette pa = DebApplicationHelper::instance()->palette(this);
+    DPalette pa = ApplicationHelper::instance()->palette(this);
     qCDebug(appLog) << "Using palette color:" << pa.color(DPalette::Base).name();
 
     QPainterPath path;

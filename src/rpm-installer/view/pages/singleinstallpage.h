@@ -6,7 +6,7 @@
 #ifndef SINGLEINSTALLPAGE_H
 #define SINGLEINSTALLPAGE_H
 
-#include "view/widgets/debinfolabel.h"
+#include "view/widgets/infolabel.h"
 #include "view/widgets/infocontrolbutton.h"
 #include "view/widgets/installprocessinfoview.h"
 
@@ -54,16 +54,16 @@ private:
 
     QWidget *m_infoFrame = nullptr;  // everything above the details button
     DLabel *m_icon = nullptr;
-    DebInfoLabel *m_name = nullptr;
-    DebInfoLabel *m_version = nullptr;
-    DebInfoLabel *m_origin = nullptr;
+    InfoLabel *m_name = nullptr;
+    InfoLabel *m_version = nullptr;
+    InfoLabel *m_origin = nullptr;
     DLabel *m_description = nullptr;
 
     // The details of the package, and later what is being done with it.
     InfoControlButton *m_detailsButton = nullptr;
     InstallProcessInfoView *m_detailsView = nullptr;
 
-    DebInfoLabel *m_tips = nullptr;
+    InfoLabel *m_tips = nullptr;
     DCommandLinkButton *m_newerButton = nullptr;  // offers the version of the repositories
     WorkerProgress *m_progress = nullptr;
 
