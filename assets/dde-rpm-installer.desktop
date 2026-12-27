@@ -1,16 +1,15 @@
 [Desktop Entry]
 Categories=System;
 Comment=Package Installer helps users install and remove local packages, and supports bulk installation.
-Exec=deepin-deb-installer %F
+Exec=dde-rpm-installer %F
 GenericName=Package Installer
-Icon=deepin-deb-installer
-Keywords=package;installer;deepin;dde;dpkg;apt;
-MimeType=application/vnd.debian.binary-package;application/x-deb;application/vnd.linyaps.uab;application/x-ddim;
+Icon=dde-rpm-installer
+Keywords=package;installer;rpm;dnf;deepin;dde;
+MimeType=application/x-rpm;
 Name=Package Installer
 StartupNotify=false
 Terminal=false
 Type=Application
-X-Deepin-Vendor=deepin
 
 # Translations:
 # Do not manually modify!

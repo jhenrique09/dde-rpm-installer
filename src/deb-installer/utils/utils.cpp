@@ -3,46 +3,16 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "utils.h"
-#include "qtcompat.h"
 #include "ddlog.h"
 
-#include <mutex>
-
-#include <QUrl>
-#include <QDir>
-#include <QFile>
-#include <QDebug>
-#include <QFileInfo>
-#include <QFontInfo>
-#include <QMimeType>
 #include <QApplication>
 #include <QMimeDatabase>
-#include <QStandardPaths>
-#include <QImageReader>
-#include <QPixmap>
-#include <QFile>
-#include <QFontDatabase>
-#include <QTextCodec>
-#include <QProcess>
-#include <QStorageInfo>
-#include <QDBusInterface>
-#include <QTemporaryDir>
-#include <QTextDocument>
 #include <QTextBlock>
+#include <QTextDocument>
 #include <QTextLayout>
 #include <QThread>
 
-#include <DSysInfo>
-#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
-#include <DDciIcon>
-#endif
-
-#include <QApt/Package>
-
 DWIDGET_USE_NAMESPACE
-
-QHash<QString, QPixmap> Utils::m_imgCacheHash;
-QHash<QString, QString> Utils::m_fontNameCache;
 
 Utils::Utils(QObject *parent)
     : QObject(parent)
@@ -116,84 +86,6 @@ void Utils::bindFontBySizeAndWeight(QWidget *widget, const QString &fontFamily, 
 
     DFontSizeManager *fontManager = DFontSizeManager::instance();
     fontManager->bind(widget, sizeType, fontWeight);
-}
-
-QString Utils::fromSpecialEncoding(const QString &inputStr)
-{
-    qCDebug(appLog) << "Converting from special encoding";
-    bool bFlag = inputStr.contains(REG_EXP("[\\x{4e00}-\\x{9fa5}]+"));
-    if (bFlag) {
-        qCDebug(appLog) << "Input string contains Chinese characters, returning as is";
-        return inputStr;
-    }
-
-    QTextCodec *codec = QTextCodec::codecForName("utf-8");
-    if (codec) {
-        QString unicodeStr = codec->toUnicode(inputStr.toLatin1());
-        qCDebug(appLog) << "Successfully converted to Unicode";
-        return unicodeStr;
-    } else {
-        qCWarning(appLog) << "UTF-8 codec not found, returning original string";
-        return inputStr;
-    }
-}
-bool Utils::Return_Digital_Verify(const QString &strfilepath, const QString &strfilename)
-{
-    qCDebug(appLog) << "Return digital verify, strfilepath:" << strfilepath << ", strfilename:" << strfilename;
-    QDir dir(strfilepath);
-    if (!dir.exists()) {
-        qCDebug(appLog) << "文件夹不存在";
-        return false;
-    }
-    dir.setFilter(QDir::Files | QDir::Dirs | QDir::NoDotAndDotDot);
-    QFileInfoList list = dir.entryInfoList();
-    int file_count = list.count();
-    qCDebug(appLog) << "file_count                 " << file_count;
-    if (file_count <= 0) {
-        qDebug() << "当前文件夹为空";
-        return false;
-    }
-    for (int i = 0; i < list.count(); i++) {
-        QFileInfo file_info = list.at(i);
-        if (file_info.fileName() == strfilename) {
-            qCDebug(appLog) << "文件路径：  " << file_info.path() << "           "
-                     << "文件名：  " << file_info.fileName();
-            return true;
-        }
-    }
-    return false;
-}
-
-Utils::VerifyResultCode Utils::Digital_Verify(const QString &filepath_name)
-{
-    qCDebug(appLog) << "Digital verify, filepath_name:" << filepath_name;
-    QString verifyfilepath = "/usr/bin/";
-    QString verifyfilename = "deepin-deb-verify";
-    bool result_verify_file = Return_Digital_Verify(verifyfilepath, verifyfilename);
-    qCDebug(appLog) << "result_verify_file" << result_verify_file;
-    if (result_verify_file) {
-        QProcess proc;
-        QString program = "/usr/bin/deepin-deb-verify";
-        proc.start(program, {filepath_name});
-        proc.waitForFinished(-1);
-        const QString output1 = proc.readAllStandardError();
-        qCInfo(appLog) << "签名校验结果：" << output1;
-        for (const auto &item : output1.split('\n')) {
-            if (item.toLatin1() == "[INFO] signature verified!") {
-                return VerifySuccess;
-            }
-            if (item.toLatin1() == "cannot find signinfo in deb file") {
-                return DebfileInexistence;
-            }
-            if (item.toLatin1() == "extract deb_file failed!") {
-                return ExtractDebFail;
-            }
-            if (item.toLatin1() == "verify deb file failed!") {
-                return DebVerifyFail;
-            }
-        }
-    }
-    return OtherError;
 }
 
 QString Utils::holdTextInRect(const QFont &font, const QString &srcText, const QSize &size)
@@ -303,209 +195,6 @@ QString Utils::holdTextInRect(const QFont &font, const QString &srcText, const i
     return resultText;
 }
 
-/*!
-  @brief check `packagePath` is readable, firstly check the mount device information,
-    if it is a gvfs or cifs file system(the remote mount system after V6), throw false.
-    At the same time, check if the file has permission to install, if not, throw an exception.
-
-  @param[in] packagePath pacakge's path.
-  @note only local package can be installed, remote package (samba/ftp) can not be installed.
-
-  @todo Add the check for removable devices.
-*/
-Pkg::PackageReadability Utils::checkPackageReadable(const QString &packagePath)
-{
-    qCDebug(appLog) << "Check package readable, packagePath:" << packagePath;
-    // Determine whether the route information is a local path
-    QStorageInfo info(packagePath);
-    QString device = info.device();
-    QString fsType = info.fileSystemType();
-    // Blacklist identifies, gvfs/cifs as the file system
-    // that currently manages the remote directory
-    if (fsType.startsWith("gvfs") || fsType.startsWith("cifs")
-        || device.startsWith("gvfs") || device.startsWith("cifs")) {
-        qCWarning(appLog) << "Disable open remote file, the devices is" << device;
-        return Pkg::PkgNotInLocal;
-    }
-
-    QFileInfo debFileIfo(packagePath);
-    // check package file readable
-    QFile outfile(packagePath.toUtf8());
-    outfile.open(QFile::ReadOnly);
-
-    // error occurs
-    if (!outfile.isOpen()) {
-        QFile::FileError error = outfile.error();
-        if (error == QFile::FileError::NoError) {
-            qCWarning(appLog) << "Package has permission but cannot open!";
-            return Pkg::PkgNotInLocal;
-        }
-
-        qCWarning(appLog) << "Package has no read permission!";
-        return Pkg::PkgNoPermission;
-    }
-
-    // file can open, has permission, in local
-    outfile.close();
-    return Pkg::PkgReadable;
-}
-
-int Utils::compareVersion(const QString &v1, const QString &v2)
-{
-    qCDebug(appLog) << "Comparing versions:" << v1 << "and" << v2;
-    return QApt::Package::compareVersion(v1, v2);
-}
-
-Pkg::PackageType Utils::detectPackage(const QString &filePath)
-{
-    qCDebug(appLog) << "Detecting package type for:" << filePath;
-    QMimeDatabase db;
-    const QMimeType mime = db.mimeTypeForFile(filePath);
-    const QFileInfo info(filePath);
-
-    if (info.suffix().toLower() == "deb" || mime.name().startsWith("application/vnd.debian.binary-package")) {
-        qCDebug(appLog) << "Detected DEB package";
-        return Pkg::Deb;
-    }
-    if (info.suffix().toLower() == "uab" || mime.name().startsWith("application/vnd.linyaps.uab")) {
-        qCDebug(appLog) << "Detected UAB package";
-        return Pkg::Uab;
-    }
-
-    qCWarning(appLog) << "Unknown package type for:" << filePath;
-    return Pkg::UnknownPackage;
-}
-
-/**
- * @brief Get the icon based on the package \a type .
- *  not threadsafe.
- */
-QIcon Utils::packageIcon(Pkg::PackageType type)
-{
-    qCDebug(appLog) << "Package icon, type:" << type;
-    if (Pkg::Uab == type) {
-        // linglong uab package, icon name follows the generic-icon declared
-        // for application/vnd.linyaps.uab in shared-mime-info
-        static QIcon kUabIcon = QIcon::fromTheme("universal-application-bundle");
-#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
-        if (kUabIcon.isNull()) {
-            // using DDciIcon to support new svg version (dsvg use librsvg backend)
-            Dtk::Gui::DDciIcon dciIcon(QString(":/icons/deepin/uab/uos-application-bundle.dci"));
-            QList<int> availibleSizes = dciIcon.availableSizes(DDciIcon::Light);
-            if (!availibleSizes.isEmpty()) {
-                kUabIcon = QIcon(dciIcon.pixmap(qApp->devicePixelRatio(), availibleSizes.first(), DDciIcon::Light));
-            }
-        }
-#endif
-        qCDebug(appLog) << "return uab package icon, type:" << type;
-        return kUabIcon;
-
-    } else {
-        // default, deb package
-        static const QIcon kDebIcon = QIcon::fromTheme("application-x-deb");
-        qCDebug(appLog) << "return deb package icon, type:" << type;
-        return kDebIcon;
-    }
-}
-
-/**
-   @brief Check if debian package contains DebConf templates config file
- */
-bool Utils::checkPackageContainsDebConf(const QString &filePath)
-{
-    qCDebug(appLog) << "Checking if package contains DebConf templates:" << filePath;
-    // create template dir
-    QTemporaryDir templateDir;
-    if (!templateDir.isValid()) {
-        qWarning() << "check error mkdir failed, error:" << templateDir.errorString();
-        return false;
-    }
-
-    QProcess dpkgProcess;
-    dpkgProcess.start("dpkg", {"-e", filePath, templateDir.path()});
-    dpkgProcess.waitForFinished();
-    const QByteArray errorOutput = dpkgProcess.readAllStandardError();
-    if (!errorOutput.isEmpty()) {
-        qWarning() << "DebListModel:"
-                   << "Failed to decompress the main control file" << errorOutput;
-    }
-
-    const bool exists = QFile::exists(templateDir.filePath("templates"));
-    qCDebug(appLog) << "Templates file exists:" << exists;
-    return exists;
-}
-
-/**
-   @return Check if the current mode is development mode, the status will be called once and stored.
- */
-bool Utils::isDevelopMode()
-{
-    qCDebug(appLog) << "Check if the current mode is development mode";
-    static bool kIsDevelopMode = false;
-    static std::once_flag kDevelopOnceFlag;
-    std::call_once(kDevelopOnceFlag, [&]() {
-    // Add for judge OS Version
-#if (DTK_VERSION >= DTK_VERSION_CHECK(5, 2, 2, 2))
-        qCDebug(appLog) << "system code(UOS): " << Dtk::Core::DSysInfo::uosEditionType();
-        switch (Dtk::Core::DSysInfo::uosEditionType()) {
-#if (DTK_VERSION > DTK_VERSION_CHECK(5, 4, 10, 0))
-            case Dtk::Core::DSysInfo::UosEducation:
-            case Dtk::Core::DSysInfo::UosDeviceEdition:
-#endif
-            case Dtk::Core::DSysInfo::UosProfessional:
-            case Dtk::Core::DSysInfo::UosHome: {
-                // Check if current is develop mode
-                QDBusInterface *dbusInterFace = new QDBusInterface(
-                    "com.deepin.sync.Helper", "/com/deepin/sync/Helper", "com.deepin.sync.Helper", QDBusConnection::systemBus());
-                bool deviceMode = dbusInterFace->property("DeveloperMode").toBool();
-                qCDebug(appLog) << "DebListModel:"
-                        << "system editon:" << Dtk::Core::DSysInfo::uosEditionName() << "develop mode:" << deviceMode;
-                kIsDevelopMode = deviceMode;
-                delete dbusInterFace;
-                break;
-            }
-            case Dtk::Core::DSysInfo::UosCommunity:   // The community edition does not need signature verification
-            case Dtk::Core::DSysInfo::UosEnterprise:  // Server Version
-                kIsDevelopMode = true;
-                break;
-            default:
-                kIsDevelopMode = true;
-                break;
-        }
-#else
-        qCDebug(appLog) << "system code(Deepin): " << Dtk::Core::DSysInfo::deepinType();
-        switch (Dtk::Core::DSysInfo::deepinType()) {
-        case Dtk::Core::DSysInfo::DeepinDesktop:
-            qCDebug(appLog) << "DeepinDesktop";
-            kIsDevelopMode = true;
-            break;
-        case Dtk::Core::DSysInfo::DeepinPersonal:
-        case Dtk::Core::DSysInfo::DeepinProfessional:
-            qCDebug(appLog) << "DeepinProfessional";
-            // Check if develop mode
-            QDBusInterface *dbusInterFace = new QDBusInterface("com.deepin.deepinid", "/com/deepin/deepinid", "com.deepin.deepinid");
-            bool deviceMode = dbusInterFace->property("DeviceUnlocked").toBool();
-            qInfo() << "DebListModel:" << "system editon:" << Dtk::Core::DSysInfo::uosEditionName() << "develop mode:" << deviceMode;
-            kIsDevelopMode = deviceMode;
-            delete dbusInterFace;
-            break;
-        case Dtk::Core::DSysInfo::isCommunityEdition():
-        case Dtk::Core::DSysInfo::DeepinServer:
-            qCDebug(appLog) << "DeepinServer";
-            kIsDevelopMode = true;
-            break;
-        default:
-            qCDebug(appLog) << "Default";
-            kIsDevelopMode = true;
-            break;
-        }
-
-#endif
-    });
-
-    return kIsDevelopMode;
-}
-
 /**
  * @return word wrap \a text acording to \a textWidth, this function not threadsafe
  */
@@ -552,49 +241,17 @@ QString Utils::formatWrapText(const QString &text, int textWidth)
     return tipsText;
 }
 
-/**
- * @return parse app black list from config file.
- */
-QStringList Utils::parseBlackList()
+
+bool Utils::isRpmFile(const QString &path)
 {
-    qCDebug(appLog) << "Parse black list";
-    static const QString kBlackFileV20 {"/usr/share/udcp/appblacklist.txt"};
-    static const QString kBlackFileV25 {"/var/lib/udcp/appblacklist.txt"};
-    static const int kV25Version = 25;
-
-    const int sysVersion = Dtk::Core::DSysInfo::majorVersion().toInt();
-    QString blackFile = (sysVersion >= kV25Version) ? kBlackFileV25 : kBlackFileV20;
-    QFile blackListFile(blackFile);
-
-    if (blackListFile.exists()) {
-        blackListFile.open(QFile::ReadOnly);
-        QString blackApplications = blackListFile.readAll();
-        blackApplications.replace(" ", "");
-        blackApplications = blackApplications.replace("\n", "");
-        blackListFile.close();
-        return blackApplications.split(",");
-    }
-
-    qCDebug(appLog) << "Black File not Found, " << blackFile;
-    return {};
+    return path.endsWith(".rpm", Qt::CaseInsensitive) ||
+           QMimeDatabase().mimeTypeForFile(path).inherits("application/x-rpm");
 }
 
-/**
- * @brief Mark whether the wine pre-dependency is being installed.
- *        Not thread-safe.
- */
-static bool kWinePreDependsStatus = false;
-
-bool GlobalStatus::winePreDependsInstalling()
+QIcon Utils::packageIcon()
 {
-    qCDebug(appLog) << "Wine pre-dependency installing, status:" << kWinePreDependsStatus;
-    return kWinePreDependsStatus;
-}
-
-void GlobalStatus::setWinePreDependsInstalling(bool b)
-{
-    qCDebug(appLog) << "Set wine pre-dependency installing, status:" << b;
-    kWinePreDependsStatus = b;
+    // application-x-rpm falls back to the generic package icon of the theme
+    return QIcon::fromTheme("application-x-rpm", QIcon::fromTheme("package-x-generic", QIcon::fromTheme("dde-rpm-installer")));
 }
 
 DebApplicationHelper *DebApplicationHelper::instance()

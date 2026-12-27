@@ -10,7 +10,7 @@
 #include <DStyledItemDelegate>
 #include <QSettings>
 
-class AbstractPackageListModel;
+class RpmListModel;
 
 class PackagesListDelegate : public DStyledItemDelegate
 {
@@ -18,7 +18,7 @@ class PackagesListDelegate : public DStyledItemDelegate
 
 public:
     // delegate使用传入的model而非重新new一个对象 解决多次创建model packagemanager导致崩溃的问题
-    explicit PackagesListDelegate(AbstractPackageListModel *m_model, QAbstractItemView *parent = nullptr);
+    explicit PackagesListDelegate(RpmListModel *m_model, QAbstractItemView *parent = nullptr);
     bool eventFilter(QObject *watched, QEvent *event) override;
 
 public:
@@ -62,7 +62,7 @@ private:
     int m_itemHeight = 0;
 
     // 传入的model
-    AbstractPackageListModel *m_fileListModel = nullptr;
+    RpmListModel *m_fileListModel = nullptr;
 
     QAbstractItemView *m_parentView;
 };

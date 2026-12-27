@@ -21,11 +21,10 @@
 #include <DGuiApplicationHelper>
 #include <DPaletteHelper>
 #include <DStyleHelper>
-#include <QStorageInfo>
 
 FileChooseWidget::FileChooseWidget(QWidget *parent)
     : QWidget(parent)
-    , m_settings("deepin", "deepin-deb-install")
+    , m_settings("deepin", "dde-rpm-installer")
 {
     qCDebug(appLog) << "Initializing FileChooseWidget...";
     setFocusPolicy(Qt::NoFocus);
@@ -48,7 +47,7 @@ FileChooseWidget::FileChooseWidget(QWidget *parent)
     m_dndTips = new DLabel(this);
     m_dndTips->setMinimumHeight(30);
     m_dndTips->setAlignment(Qt::AlignTop);
-    m_dndTips->setText(tr("Drag deb packages here"));
+    m_dndTips->setText(tr("Drag RPM packages here"));
 
     // 添加AccessibleName
     m_dndTips->setObjectName("DNDTips");
@@ -155,7 +154,7 @@ void FileChooseWidget::chooseFiles()
     // 为DFileDialog指定父对象
     DFileDialog dialog(this);  // 获取文件
     dialog.setFileMode(QFileDialog::ExistingFiles);
-    dialog.setNameFilter("Debian / Linglong Package Files (*.deb *.uab)");
+    dialog.setNameFilter(tr("RPM packages (*.rpm)"));
     dialog.setDirectory(historyDir);  // 设置打开的路径为保存的路径
     auto mode = dialog.exec();        // 打开文件选择窗口
 
@@ -171,11 +170,7 @@ void FileChooseWidget::chooseFiles()
     qCDebug(appLog) << "Selected files:" << selected_files;
     emit packagesSelected(selected_files);                      // 发送信号
 
-    // 判断路径信息是否为本地路径
-    if (!selected_files.isEmpty() && Pkg::PkgReadable == Utils::checkPackageReadable(selected_files.first())) {
-        // 本地路径，保存当前文件路径
-        m_settings.setValue("history_dir", currentPackageDir);
-    }
+    m_settings.setValue("history_dir", currentPackageDir);
 }
 
 void FileChooseWidget::themeChanged()

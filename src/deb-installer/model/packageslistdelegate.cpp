@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "packageslistdelegate.h"
-#include "model/deblistmodel.h"
+#include "model/rpm_list_model.h"
 #include "utils/utils.h"
 #include "utils/ddlog.h"
 
@@ -19,7 +19,7 @@
 DWIDGET_USE_NAMESPACE
 
 // delegate 直接传入 model 解决多次创建model packagemanager导致崩溃的问题
-PackagesListDelegate::PackagesListDelegate(AbstractPackageListModel *m_model, QAbstractItemView *parent)
+PackagesListDelegate::PackagesListDelegate(RpmListModel *m_model, QAbstractItemView *parent)
     : DStyledItemDelegate(parent)
     , m_fileListModel(m_model)  // 从新new一个对象修改为获取传入的对象
     , m_parentView(parent)
@@ -148,8 +148,7 @@ void PackagesListDelegate::paint(QPainter *painter, const QStyleOptionViewItem &
 
     QRect bg_rect = option.rect;
 
-    Pkg::PackageType type = index.data(AbstractPackageListModel::PackageTypeRole).value<Pkg::PackageType>();
-    QIcon icon = Utils::packageIcon(type);
+    QIcon icon = Utils::packageIcon();
 
     // draw package icon
     const int x = 6;
@@ -162,7 +161,7 @@ void PackagesListDelegate::paint(QPainter *painter, const QStyleOptionViewItem &
     name_rect.setX(content_x);
     name_rect.setY(bg_rect.y() + 5);
 
-    const QString pkg_name = index.data(DebListModel::PackageNameRole).toString();
+    const QString pkg_name = index.data(RpmListModel::NameRole).toString();
     QString mediumFontFamily = Utils::loadFontFamilyByType(Utils::SourceHanSansMedium);
     QString normalFontFamily = Utils::loadFontFamilyByType(Utils::SourceHanSansNormal);
     QString defaultFontFamily = Utils::loadFontFamilyByType(Utils::DefautFont);
@@ -194,7 +193,7 @@ void PackagesListDelegate::paint(QPainter *painter, const QStyleOptionViewItem &
     version_rect.setTop(version_y);
     version_rect.setRight(option.rect.right() - 80);
     QFontMetrics versionFontMetric(pkg_name_font);
-    const QString version = index.data(DebListModel::PackageVersionRole).toString();
+    const QString version = index.data(RpmListModel::VersionRole).toString();
     const QString version_str = versionFontMetric.elidedText(version, Qt::ElideRight, 195);
     painter->setPen(forground);
     QFont version_font = Utils::loadFontBySizeAndWeight(defaultFontFamily, 12, QFont::Light);
@@ -203,7 +202,7 @@ void PackagesListDelegate::paint(QPainter *painter, const QStyleOptionViewItem &
     painter->drawText(version_rect, version_str, Qt::AlignLeft | Qt::AlignVCenter);
 
     // install status
-    const int operate_stat = index.data(DebListModel::PackageOperateStatusRole).toInt();  // 获取包的状态
+    const int operate_stat = index.data(RpmListModel::OperateStatusRole).toInt();  // 获取包的状态
     qCDebug(appLog) << "Package operation status:" << operate_stat;
     if (operate_stat != Pkg::PackageOperationStatus::Prepare) {
         // qCDebug(appLog) << "Operation status is not 'Prepare', refreshing deb item status display.";
@@ -229,66 +228,24 @@ void PackagesListDelegate::paint(QPainter *painter, const QStyleOptionViewItem &
     info_rect.setLeft(content_x);
     info_rect.setTop(name_rect.bottom() + 2);
 
-    // 获取包的版本
-    const int install_stat = index.data(DebListModel::PackageVersionStatusRole).toInt();
-
-    // 获取包的依赖状态
-    const int dependsStat = index.data(DebListModel::PackageDependsStatusRole).toInt();
-    DPalette pa = DebApplicationHelper::instance()->palette(m_parentView);
-
-    // 未被选中，设置正常的颜色
-    forground.setColor(palette.color(colorGroup, DPalette::ToolTipText));
-
-    // 安装状态
-    if (install_stat != Pkg::PackageInstallStatus::NotInstalled) {
-        // 获取安装版本
-        if (install_stat == Pkg::PackageInstallStatus::InstalledSameVersion) {  // 安装了相同版本
-            info_str = tr("Same version installed");
-        } else if (install_stat == Pkg::PackageInstallStatus::InstalledLaterVersion) {  // 安装了更新的版本
-            info_str = tr("Later version installed: %1").arg(index.data(DebListModel::PackageInstalledVersionRole).toString());
-        } else {  // 安装了较早的版本
-            info_str = tr("Earlier version installed: %1").arg(index.data(DebListModel::PackageInstalledVersionRole).toString());
-        }
-        // fix bug: 43139
-        forground.setColor(palette.color(colorGroup, DPalette::TextTips));
-    } else {  // 当前没有安装过
-        // 获取包的短描述（model增加长描述接口，批量安装显示的是短描述）
-        info_str = index.data(DebListModel::PackageShortDescriptionRole).toString();
-        // fix bug: 43139
-        forground.setColor(palette.color(colorGroup, DPalette::TextTips));
-    }
-    // qCDebug(appLog) << "Initial info string set to:" << info_str;
-
-    if (operate_stat == Pkg::PackageOperationStatus::Failed) {
-        info_str = index.data(DebListModel::PackageFailReasonRole).toString();
-        qCWarning(appLog) << "Package operation failed:" << info_str;
-        forground.setColor(palette.color(colorGroup, DPalette::TextWarning));  // 安装失败或依赖错误
-    }
-    // not contains prohibit error
-    if (dependsStat == Pkg::DependsStatus::DependsBreak || dependsStat == Pkg::DependsStatus::DependsAuthCancel ||
-        dependsStat == Pkg::DependsStatus::DependsVerifyFailed || dependsStat == Pkg::DependsStatus::ArchBreak ||
-        dependsStat == Pkg::CompatibleIntalled || dependsStat == Pkg::CompatibleNotInstalled) {
-        qCWarning(appLog) << "Dependency issue detected, status:" << dependsStat;
-        // 批量安装列表中，依赖关系不满足但可走兼容模式的包只显示简短提示；
-        // 详细的兼容模式引导保留在单包页面 / tooltip / 安装后端。
-        // 安装真正失败的包仍展示具体错误原因（避免被简短提示覆盖）。
-        if (dependsStat == Pkg::CompatibleNotInstalled &&
-            operate_stat != Pkg::PackageOperationStatus::Failed) {
-            info_str = tr("Broken dependencies");
-        } else {
-            info_str = index.data(DebListModel::PackageFailReasonRole).toString();
-        }
-        forground.setColor(palette.color(colorGroup, DPalette::TextWarning));  // 安装失败或依赖错误
-    }
-
-    // No other error, show will remove packages
-    if (dependsStat != Pkg::CompatibleIntalled && dependsStat != Pkg::CompatibleNotInstalled) {
-        QStringList removePackages = index.data(DebListModel::PackageRemoveDependsRole).toStringList();
-        if (!removePackages.isEmpty()) {
-            // qCWarning(appLog) << "Packages to be removed:" << removePackages;
-            forground.setColor(palette.color(colorGroup, DPalette::TextWarning));
-            info_str = QObject::tr("Will remove: ") + removePackages.join(' ');
-        }
+    // what is wrong with it, or else what is installed, or else what it is
+    const int installState = index.data(RpmListModel::InstallStateRole).toInt();
+    const QString installedVersion = index.data(RpmListModel::InstalledVersionRole).toString();
+    forground.setColor(palette.color(colorGroup, DPalette::TextTips));
+    info_str = index.data(RpmListModel::ErrorRole).toString();
+    if (info_str.isEmpty() && Pkg::Success != operate_stat)
+        info_str = index.data(RpmListModel::WarningRole).toString();
+    if (!info_str.isEmpty()) {
+        info_str = info_str.simplified();
+        forground.setColor(palette.color(colorGroup, DPalette::TextWarning));
+    } else if (Rpm::Package::SameVersion == installState) {
+        info_str = tr("Same version installed");
+    } else if (Rpm::Package::LaterInstalled == installState) {
+        info_str = tr("Later version installed: %1").arg(installedVersion);
+    } else if (Rpm::Package::EarlierInstalled == installState) {
+        info_str = tr("Earlier version installed: %1").arg(installedVersion);
+    } else {
+        info_str = index.data(RpmListModel::SummaryRole).toString();
     }
 
     // 当前选中 设置高亮

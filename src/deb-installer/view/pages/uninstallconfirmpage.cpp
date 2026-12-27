@@ -21,7 +21,7 @@ UninstallConfirmPage::UninstallConfirmPage(QWidget *parent)
 {
     qCDebug(appLog) << "Initializing UninstallConfirmPage...";
     this->setAcceptDrops(false);
-    const QIcon icon = QIcon::fromTheme("application-x-deb");
+    const QIcon icon = Utils::packageIcon();
 
     // set Icon size and location
     m_icon->setFixedSize(64, 64);
@@ -135,24 +135,19 @@ void UninstallConfirmPage::updateTips()
         return;
     }
 
-    QString tips;
-    if (!m_rootfs.isEmpty()) {
-        tips = tr("Are you sure you want to uninstall %1 from compatibility mode? All dependencies will also be removed")
-                   .arg(m_packageName);
-    } else {
-        tips = tr("Are you sure you want to uninstall %1?\nAll dependencies will also be removed");
-        if (!m_requiredList.isEmpty()) {
-            tips = tr("Are you sure you want to uninstall %1?\nThe system or other applications may not work properly");
-        }
-        tips = tips.arg(m_packageName);
-    }
+    QString tips = m_isNeeded ? tr("Are you sure you want to uninstall %1?\nThe system or other applications may not work properly")
+                              : tr("Are you sure you want to uninstall %1?\nAll dependencies will also be removed");
+    if (!m_isNeeded && m_requiredList.isEmpty())
+        tips = tr("Are you sure you want to uninstall %1?");
+    tips = tips.arg(m_packageName);
 
     const QSize boundingSize = QSize(m_tips->width(), 340);
     m_tips->setText(
         Utils::holdTextInRect(m_tips->font(), tips, boundingSize));  // 2020.0210修改中英文状态下描述输出自动换行
 }
-void UninstallConfirmPage::setRequiredList(const QStringList &requiredList)
+void UninstallConfirmPage::setRequiredList(const QStringList &requiredList, bool needed)
 {
+    m_isNeeded = needed;
     qCDebug(appLog) << "Setting required packages list, count:" << requiredList.size();
     // According to the dependency status, it is determined whether there is a package that depends on the current package, and if
     // so, it is prompted.
@@ -167,30 +162,7 @@ void UninstallConfirmPage::setRequiredList(const QStringList &requiredList)
 
 
     m_dependsInfomation->setTextColor(DPalette::TextTitle);
-    m_dependsInfomation->appendText(requiredList.join(", "));
-}
-
-void UninstallConfirmPage::setPackageType(Pkg::PackageType type)
-{
-    // qCDebug(appLog) << "Setting package type to:" << type;
-    const QIcon icon = Utils::packageIcon(type);
-    m_icon->setPixmap(icon.pixmap(m_icon->size()));
-}
-
-void UninstallConfirmPage::setCompatibleInfo(const QString &rootfs)
-{
-    qCDebug(appLog) << "Setting compatible info for rootfs:" << rootfs;
-    m_rootfs = rootfs;
-    if (rootfs.isEmpty()) {
-        qCDebug(appLog) << "Rootfs is empty, nothing to do";
-        return;
-    }
-
-    m_infoWrapperWidget->layout()->setContentsMargins(0, 60, 0, 60);
-    m_icon->setFixedSize(85, 85);
-    m_icon->setPixmap(QIcon::fromTheme("dialog-warning").pixmap(m_icon->size()));
-    updateTips();
-    qCDebug(appLog) << "Compatible info set";
+    m_dependsInfomation->appendText(requiredList.join('\n'));
 }
 
 void UninstallConfirmPage::showEvent(QShowEvent *e)

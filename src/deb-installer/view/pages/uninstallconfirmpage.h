@@ -7,7 +7,6 @@
 
 #include "view/widgets/infocontrolbutton.h"
 #include "view/widgets/installprocessinfoview.h"
-#include "utils/package_defines.h"
 
 #include <DLabel>
 #include <DPushButton>
@@ -27,14 +26,10 @@ public:
     void setPackage(const QString &packageName);
 
     /**
-     * @brief setRequiredList 设置依赖当前包的依赖列表
-     * @param requiredList 依赖列表
+     * @brief the packages that go away too
+     * @param needed some of them need the package, they are not just leftovers of it
      */
-    void setRequiredList(const QStringList &requiredList);
-
-    void setPackageType(Pkg::PackageType type);
-
-    void setCompatibleInfo(const QString &rootfs);
+    void setRequiredList(const QStringList &requiredList, bool needed);
 
 signals:
 
@@ -86,6 +81,6 @@ private:
     QString m_description = "";
 
     QString m_packageName;
-    QString m_rootfs;
+    bool m_isNeeded = false;
 };
 #endif  // UNINSTALLCONFIRMPAGE_H

@@ -89,14 +89,14 @@ void DebInfoLabel::paintEvent(QPaintEvent *event)
             DPalette palette = DebApplicationHelper::instance()->palette(&tmpWidget);
             QPainter painter(this);
             painter.setPen(QColor(00, 130, 252));
-            painter.drawText(contentsRect(), static_cast<int>(alignment()), paintText());
+            painter.drawText(contentsRect(), static_cast<int>(alignment()) | (wordWrap() ? Qt::TextWordWrap : 0), paintText());
             QWidget::paintEvent(event);
         } else {
             qCDebug(appLog) << "Using custom DPalette color type:" << m_colorType;
             DPalette palette = DebApplicationHelper::instance()->palette(&tmpWidget);
             QPainter painter(this);
             painter.setPen(QColor(palette.color(m_colorType)));
-            painter.drawText(contentsRect(), static_cast<int>(alignment()), paintText());
+            painter.drawText(contentsRect(), static_cast<int>(alignment()) | (wordWrap() ? Qt::TextWordWrap : 0), paintText());
             QWidget::paintEvent(event);
         }
     } else {
@@ -109,7 +109,7 @@ void DebInfoLabel::paintEvent(QPaintEvent *event)
             DPalette palette = DebApplicationHelper::instance()->palette(&tmpWidget);
             QPainter painter(this);
             painter.setPen(QColor(palette.color(m_colorRole)));
-            painter.drawText(contentsRect(), static_cast<int>(alignment()), paintText());
+            painter.drawText(contentsRect(), static_cast<int>(alignment()) | (wordWrap() ? Qt::TextWordWrap : 0), paintText());
             QWidget::paintEvent(event);
         }
     }

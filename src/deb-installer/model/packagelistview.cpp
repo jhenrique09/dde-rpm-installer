@@ -3,9 +3,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "packagelistview.h"
-#include "model/abstract_package_list_model.h"
+#include "model/rpm_list_model.h"
 #include "utils/utils.h"
-#include "singleInstallerApplication.h"
 #include "utils/ddlog.h"
 
 #include <QPainter>
@@ -61,14 +60,9 @@ void PackagesListView::initConnections()
  */
 void PackagesListView::initShortcuts()
 {
-    qCDebug(appLog) << "Initializing shortcuts...";
-    if (SingleInstallerApplication::mode == SingleInstallerApplication::NormalChannel) {
-        qCDebug(appLog) << "Normal channel mode, adding Delete shortcut.";
-        QShortcut *deleteShortcut = new QShortcut(QKeySequence::Delete, this);  // 初始化快捷键
-        deleteShortcut->setContext(Qt::ApplicationShortcut);                    // 设置快捷键的显示提示
-        connect(deleteShortcut, &QShortcut::activated, this, &PackagesListView::slotShortcutDeleteAction);  // 链接快捷键
-    }
-    qCDebug(appLog) << "Shortcuts initialized.";
+    QShortcut *deleteShortcut = new QShortcut(QKeySequence::Delete, this);
+    deleteShortcut->setContext(Qt::ApplicationShortcut);
+    connect(deleteShortcut, &QShortcut::activated, this, &PackagesListView::slotShortcutDeleteAction);
 }
 
 /**
@@ -98,7 +92,7 @@ void PackagesListView::mousePressEvent(QMouseEvent *event)
 void PackagesListView::mouseReleaseEvent(QMouseEvent *event)
 {
     qCDebug(appLog) << "Mouse release event at" << event->pos() << "button:" << event->button();
-    AbstractPackageListModel *listModel = qobject_cast<AbstractPackageListModel *>(this->model());  // 获取debListModel
+    RpmListModel *listModel = qobject_cast<RpmListModel *>(this->model());  // 获取debListModel
     if (!listModel->isWorkerPrepare()) {  // 当前model未就绪
         qCDebug(appLog) << "Model not ready, ignoring mouse release";
         return;
@@ -154,7 +148,7 @@ void PackagesListView::keyPressEvent(QKeyEvent *event)
             }
         }
     }
-    AbstractPackageListModel *listModel = qobject_cast<AbstractPackageListModel *>(this->model());  // 获取debListModel
+    RpmListModel *listModel = qobject_cast<RpmListModel *>(this->model());  // 获取debListModel
     if (listModel) {
         // qCDebug(appLog) << "Model is valid";
         if (listModel->isWorkerPrepare()) {  // 当前model未就绪
@@ -180,8 +174,7 @@ void PackagesListView::keyPressEvent(QKeyEvent *event)
 void PackagesListView::initRightContextMenu()
 {
     qCDebug(appLog) << "Initializing right-click context menu...";
-    if (nullptr == m_rightMenu &&
-        SingleInstallerApplication::mode == SingleInstallerApplication::NormalChannel) {  // 当前右键菜单未初始化
+    if (nullptr == m_rightMenu) {  // 当前右键菜单未初始化
         qCDebug(appLog) << "Right-click menu not initialized and in normal channel mode, creating it...";
         m_rightMenu = new DMenu(this);                                                    // 初始化右键菜单
 
@@ -202,7 +195,7 @@ void PackagesListView::slotListViewShowContextMenu(QModelIndex index)
 {
     qCDebug(appLog) << "Slot for showing context menu triggered for index:" << index;
     Q_UNUSED(index)
-    AbstractPackageListModel *listModel = qobject_cast<AbstractPackageListModel *>(this->model());  // 获取debListModel
+    RpmListModel *listModel = qobject_cast<RpmListModel *>(this->model());  // 获取debListModel
     if (listModel) {
         qCDebug(appLog) << "Model is valid";
         if (listModel->isWorkerPrepare()) { // 当前model未就绪
@@ -312,7 +305,7 @@ void PackagesListView::focusInEvent(QFocusEvent *event)
             m_currModelIndex = this->model()->index(0, 0);
             this->setCurrentIndex(m_currModelIndex);  // 存在焦点时，默认选入第一项
             m_currentIndex = 0;
-            AbstractPackageListModel *listModel = qobject_cast<AbstractPackageListModel *>(this->model());  // 获取debListModel
+            RpmListModel *listModel = qobject_cast<RpmListModel *>(this->model());  // 获取debListModel
             if (listModel) {
                 qCDebug(appLog) << "Model is valid";
                 if (listModel->isWorkerPrepare()) { // 当前model未就绪

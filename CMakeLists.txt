@@ -1,56 +1,32 @@
 # SPDX-FileCopyrightText: 2022 - 2026 UnionTech Software Technology Co., Ltd.
+# SPDX-FileCopyrightText: 2026 The dde-rpm-installer contributors
 #
 # SPDX-License-Identifier: CC0-1.0
 
-cmake_minimum_required(VERSION 3.13)
+cmake_minimum_required(VERSION 3.25)
+project(dde-rpm-installer VERSION 0.1.0 LANGUAGES C CXX)
 
-if(NOT DEFINED VERSION)
-    set(VERSION 5.3.9)
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+set(CMAKE_AUTOMOC ON)
+set(CMAKE_AUTORCC ON)
+set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+if(NOT CMAKE_BUILD_TYPE)
+    set(CMAKE_BUILD_TYPE RelWithDebInfo)
 endif()
+add_compile_options(-Wall -Wextra)
+add_compile_definitions(QT_MESSAGELOGCONTEXT)
 
-# 安全测试的开关
-set(CMAKE_SAFETYTEST OFF)
+include(GNUInstallDirs)
+include(CTest)
 
-project(deepin_deb_installer)
-option(DMAN_RELEAE OFF "Install dman resources to system or not")
+find_package(PkgConfig REQUIRED)
+find_package(Qt6 REQUIRED COMPONENTS Core Concurrent DBus Gui Widgets LinguistTools)
+find_package(Dtk6 REQUIRED COMPONENTS Core Gui Widget)
+pkg_check_modules(RPM REQUIRED IMPORTED_TARGET rpm>=4.18)
 
-set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} ${PROJECT_SOURCE_DIR}/cmake)
-# 引入翻译生成
-include(translation-generate)
-
-# Find Qt version
-find_package(QT NAMES Qt6 Qt5 REQUIRED COMPONENTS Core)
-message("   >>> Found Qt version: ${QT_VERSION_MAJOR}")
-set(QT_DESIRED_VERSION ${QT_VERSION_MAJOR})
-
-if (QT_VERSION_MAJOR MATCHES 6)
-    set(DTK_VERSION_MAJOR 6)
-else()
-    set(DTK_VERSION_MAJOR "")
-endif()
-message("   >>> Build with DTK: ${DTK_VERSION_MAJOR}")
-
-if (QT_DESIRED_VERSION MATCHES 6)
-    find_package(QApt-qt6 REQUIRED)
-    include_directories(${QApt-qt6_INCLUDE_DIRS})
-    set(QAPT_LIB QApt-qt6)
-    add_subdirectory(src/dfmplugin-debinstaller)
-else()
-    find_package(QApt REQUIRED)
-    include_directories(${QApt_INCLUDE_DIRS})
-    set(QAPT_LIB QApt)
-endif()
-
-add_subdirectory(src/AptInstallDepend)
 add_subdirectory(src/deb-installer)
-
-if(CMAKE_BUILD_TYPE STREQUAL "Debug")
+if(BUILD_TESTING)
     add_subdirectory(tests)
 endif()
-
-add_subdirectory(src/deepin-deb-installer-dev)
-
-set(POLICY_FILE com.deepin.pkexec.aptInstallDepend.policy)
-add_subdirectory(translations/policy)
-
-# add_subdirectory(tests/FuzzyTest)

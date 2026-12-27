@@ -3,52 +3,25 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 #include "backendprocesspage.h"
+#include "utils/utils.h"
 #include "view/widgets/processwidget.h"
-#include "view/widgets/noprocesswidget.h"
-#include "utils/ddlog.h"
 
-#include <QStackedLayout>
+#include <QVBoxLayout>
 
 BackendProcessPage::BackendProcessPage(QWidget *parent)
     : QWidget(parent)
+    , m_processWidget(new ProcessWidget(this))
 {
-    qCDebug(appLog) << "Initializing BackendProcessPage...";
-    processWidget = new ProcessWidget;
-    processWidget->setIcon(QIcon::fromTheme("application-x-deb"));
-    processWidget->setMainText(tr("Loading packages..."));
-    processWidget->setProcessText(tr("%1/%2 loaded"));
+    m_processWidget->setIcon(Utils::packageIcon());
+    m_processWidget->setMainText(tr("Loading packages..."));
+    m_processWidget->setProcessText(tr("%1/%2 loaded"));
 
-    noProcessWidget = new NoProcessWidget;
-    noProcessWidget->setActionText(tr("Initializing..."));
-
-    allLayout = new QStackedLayout;
-    allLayout->addWidget(processWidget);
-    allLayout->addWidget(noProcessWidget);
-    setLayout(allLayout);
-    qCDebug(appLog) << "BackendProcessPage initialized";
-}
-
-void BackendProcessPage::setDisplayPage(DisplayMode mode)
-{
-    qCDebug(appLog) << "Setting display mode:" << mode;
-    if (mode == APT_INIT) {
-        qCDebug(appLog) << "Showing APT initialization view";
-        allLayout->setCurrentWidget(noProcessWidget);
-        noProcessWidget->start();
-    } else if (mode == APT_UPDATE_CACHE) {
-        noProcessWidget->setActionText(tr("Updating package cache..."));
-    } else if (mode == READ_PKG) {
-        qCDebug(appLog) << "Showing package loading view";
-        allLayout->setCurrentWidget(processWidget);
-        noProcessWidget->stop();
-    } else {  // PROCESS_FIN
-        qCDebug(appLog) << "Process finished, hiding widgets";
-        noProcessWidget->stop();
-    }
+    auto *layout = new QVBoxLayout(this);
+    layout->setContentsMargins(0, 0, 0, 0);
+    layout->addWidget(m_processWidget);
 }
 
 void BackendProcessPage::setPkgProcessRate(int currentRate, int pkgCount)
 {
-    qCDebug(appLog) << "Updating progress:" << currentRate << "/" << pkgCount;
-    processWidget->setProgress(currentRate, pkgCount);
+    m_processWidget->setProgress(currentRate, pkgCount);
 }
