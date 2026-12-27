@@ -87,9 +87,10 @@ for user in known unknown; do
     gpg --batch --quiet --passphrase '' --quick-gen-key "rit $user <$user@example.org>" rsa2048 sign never 2>/dev/null
     mkdir -p "$out/$user"
     cp "$out/rit-base-1-1.noarch.rpm" "$out/$user/"
-    rpmsign --define "_gpg_name $user@example.org" --define '_openpgp_sign gpg' --addsign "$out/$user/rit-base-1-1.noarch.rpm" >/dev/null
+    rpmsign --define "_gpg_name <$user@example.org>" --define '_openpgp_sign gpg' --addsign "$out/$user/rit-base-1-1.noarch.rpm" >/dev/null
 done
-gpg --armor --export known@example.org > "$out/key.asc"
+# in angle brackets: without them "unknown" matches too
+gpg --armor --export "<known@example.org>" > "$out/key.asc"
 
 # one byte of the payload changed, half a file, and something else with the name of a package
 cp "$out/rit-base-1-1.noarch.rpm" "$out/damaged.rpm"
