@@ -9,7 +9,7 @@
 DCORE_USE_NAMESPACE
 
 namespace {
-inline Q_LOGGING_CATEGORY(appLog, "org.deepin.deb-installer")
+inline Q_LOGGING_CATEGORY(appLog, "io.github.jhenrique09.rpm-installer")
 }
 
 #endif   // DDLOG_H
