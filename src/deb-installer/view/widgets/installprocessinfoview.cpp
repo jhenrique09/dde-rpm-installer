@@ -104,7 +104,12 @@ void InstallProcessInfoView::setTextColor(DPalette::ColorType ct)
 void InstallProcessInfoView::appendText(QString text)
 {
     qCDebug(appLog) << "Appending text:" << text;
-    m_editor->append(text);
+    // append() would take a text that looks like HTML for HTML
+    m_editor->moveCursor(QTextCursor::End);
+    if (!m_editor->document()->isEmpty())
+        m_editor->textCursor().insertBlock();
+    m_editor->insertPlainText(text);
+    m_editor->ensureCursorVisible();
 }
 
 InstallProcessInfoView::~InstallProcessInfoView()

@@ -25,6 +25,7 @@ ProcessWidget::ProcessWidget(QWidget *parent)
     processBar->setFixedSize(300, 8);
 
     processTextLabel = new Dtk::Widget::DLabel(this);
+    processTextLabel->setTextFormat(Qt::PlainText);
     Dtk::Widget::DFontSizeManager::instance()->bind(processTextLabel, Dtk::Widget::DFontSizeManager::T8, QFont::Medium);
     processTextLabel->setForegroundRole(Dtk::Gui::DPalette::TextTips);
 

@@ -18,6 +18,8 @@ DebInfoLabel::DebInfoLabel(QWidget *parent, Qt::WindowFlags windowFlags)
     , m_bUserColorType(false)
 {
     qCDebug(appLog) << "Initializing DebInfoLabel...";
+    // a package can have anything in its texts, HTML too
+    setTextFormat(Qt::PlainText);
     // 设置AccessibleName
     this->setAccessibleName("DebInfoLabel");
     this->setObjectName("DebInfoLabel");
@@ -139,5 +141,5 @@ void DebInfoLabel::updateTipText()
     }
 
     QString tipsText = Utils::formatWrapText(m_toolTip, width());
-    setToolTip(tipsText);
+    setToolTip("<span style=\"white-space: pre\">" + tipsText.toHtmlEscaped() + "</span>");
 }
